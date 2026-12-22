@@ -8,9 +8,6 @@ on:
       path:
         description: Optional package path, e.g. '.' or 'packages/mcp-server'; leave empty for both
         required: false
-      release_tag:
-        description: Existing GitHub release tag to receive the MCP bundle
-        required: false
 
   release:
     types: [published]
@@ -20,7 +17,7 @@ jobs:
     name: publish
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
 
     steps:
@@ -47,12 +44,3 @@ jobs:
           yarn tsn scripts/publish-packages.ts "{ \"paths_released\": \"$PATHS_RELEASED\" }"
         env:
           INPUT_PATH: ${{ github.event.inputs.path }}
-
-      - name: Upload MCP Server DXT GitHub release asset
-        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
-        run: |
-          gh release upload "$RELEASE_TAG" \
-            packages/mcp-server/beeper_desktop_api_api.mcpb
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
